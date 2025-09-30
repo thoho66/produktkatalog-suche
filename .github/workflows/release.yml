@@ -1,0 +1,100 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    outputs:
+      upload_url: ${{ steps.create_release.outputs.upload_url }}
+    steps:
+    - name: Create Release
+      id: create_release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: ${{ github.ref }}
+        release_name: Produktkatalog Suche ${{ github.ref }}
+        draft: false
+        prerelease: false
+        body: |
+          ## 🚀 Neue Version verfügbar!
+          
+          ### Installation:
+          1. Laden Sie die entsprechende Datei für Ihr System herunter
+          2. Windows: `.exe` Datei ausführen
+          3. macOS: `.dmg` Datei öffnen und App installieren
+          4. Linux: `.AppImage` Datei ausführbar machen und starten
+          
+          ### Oder als Quellcode:
+          1. ZIP-Datei herunterladen und entpacken
+          2. `START-APP.bat` (Windows) doppelklicken
+          3. Oder manuell: `npm install && npm run dev`
+          
+          Siehe [CHANGELOG.md](CHANGELOG.md) für Details zu den Änderungen.
+
+  build-and-upload:
+    needs: create-release
+    runs-on: ${{ matrix.os }}
+    
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: npm ci
+      
+    - name: Build web app
+      run: npm run build
+      
+    - name: Build Electron app
+      run: npm run dist
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        
+    - name: Upload Windows installer
+      if: matrix.os == 'windows-latest'
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ needs.create-release.outputs.upload_url }}
+        asset_path: dist-electron/Produktkatalog Suche Setup.exe
+        asset_name: Produktkatalog-Suche-Setup-Windows.exe
+        asset_content_type: application/octet-stream
+        
+    - name: Upload macOS installer
+      if: matrix.os == 'macos-latest'
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ needs.create-release.outputs.upload_url }}
+        asset_path: dist-electron/Produktkatalog Suche.dmg
+        asset_name: Produktkatalog-Suche-macOS.dmg
+        asset_content_type: application/octet-stream
+        
+    - name: Upload Linux AppImage
+      if: matrix.os == 'ubuntu-latest'
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ needs.create-release.outputs.upload_url }}
+        asset_path: dist-electron/Produktkatalog Suche.AppImage
+        asset_name: Produktkatalog-Suche-Linux.AppImage
+        asset_content_type: application/octet-stream
