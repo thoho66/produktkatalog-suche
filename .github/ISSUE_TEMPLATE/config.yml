@@ -1,0 +1,26 @@
+name: 📋 Issue-Konfiguration
+about: Automatische Issue-Klassifizierung und Labels
+title: ""
+labels: []
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        # 🚀 Willkommen bei der Produktkatalog Suche!
+        
+        Vielen Dank, dass Sie ein Issue erstellen. Bitte wählen Sie den passenden Issue-Typ:
+        
+        - **🐛 Bug Report**: Wenn etwas nicht funktioniert
+        - **💡 Feature Request**: Für neue Funktionen oder Verbesserungen  
+        - **❓ Frage/Support**: Bei Fragen zur Nutzung
+        
+        ---
+        
+        **Vor dem Erstellen eines Issues:**
+        
+        1. 🔍 **Suchen Sie** in bestehenden Issues nach ähnlichen Problemen
+        2. 📖 **Lesen Sie** die Dokumentation (README.md, ENDBENUTZER-ANLEITUNG.md)
+        3. 🧪 **Testen Sie** mit `Debug-Start.bat` (Windows) für detaillierte Infos
+        
+        ---
